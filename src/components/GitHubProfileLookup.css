@@ -1,0 +1,143 @@
+.github-lookup {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2);
+}
+
+.github-lookup__header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.github-lookup__eyebrow {
+  color: var(--color-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+
+.github-lookup__header h2 {
+  font-size: 1.15rem;
+}
+
+.github-lookup__intro {
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  max-width: 175px;
+}
+
+.github-lookup__form {
+  display: flex;
+  align-items: end;
+  gap: var(--space-1);
+}
+
+.github-lookup__form .input-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.github-lookup__result {
+  min-height: 84px;
+  margin-top: var(--space-2);
+}
+
+.github-lookup__result .spinner-wrap {
+  padding: var(--space-2) 0;
+}
+
+.github-lookup__error {
+  background: var(--color-error-light);
+  border-radius: var(--radius-sm);
+  color: var(--color-error);
+  font-size: 0.8rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.github-profile {
+  align-items: center;
+  background: var(--color-primary-50);
+  border-radius: var(--radius-lg);
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+}
+
+.github-profile__avatar {
+  border-radius: 50%;
+  height: 56px;
+  object-fit: cover;
+  width: 56px;
+  flex-shrink: 0;
+}
+
+.github-profile__body {
+  min-width: 0;
+}
+
+.github-profile__body h3 {
+  font-size: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.github-profile__body > p:not(.github-profile__login) {
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.github-profile__login {
+  color: var(--color-primary-dark);
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-bottom: 0.15rem;
+}
+
+.github-profile__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0.5rem 0;
+}
+
+.github-profile__stats span {
+  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+}
+
+.github-profile__stats strong {
+  color: var(--color-text);
+}
+
+.github-profile__body a {
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+@media (max-width: 880px) {
+  .github-lookup__header {
+    align-items: start;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .github-lookup__intro {
+    max-width: none;
+  }
+
+  .github-lookup__form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .github-profile {
+    align-items: flex-start;
+  }
+}

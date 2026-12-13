@@ -5,6 +5,7 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
+import GitHubProfileLookup from './GitHubProfileLookup.jsx'
 import './Navbar.css'
 
 export default function Navbar() {
@@ -12,10 +13,12 @@ export default function Navbar() {
   const navigate = useNavigate()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [spotlightOpen, setSpotlightOpen] = useState(false)
 
   // Close mobile menu on route change
   useEffect(() => {
     setMenuOpen(false)
+    setSpotlightOpen(false)
   }, [location.pathname])
 
   const handleLogout = () => {
@@ -68,6 +71,22 @@ export default function Navbar() {
             <Link to="/about" className={location.pathname === '/about' ? 'active' : ''}>
               About
             </Link>
+          </li>
+          <li className="navbar__spotlight">
+            <button
+              type="button"
+              className={`navbar__spotlight-trigger ${spotlightOpen ? 'active' : ''}`}
+              onClick={() => setSpotlightOpen((previous) => !previous)}
+              aria-expanded={spotlightOpen}
+              aria-controls="instructor-spotlight-menu"
+            >
+              Instructor Spotlight
+            </button>
+            {spotlightOpen && (
+              <div id="instructor-spotlight-menu" className="navbar__spotlight-menu">
+                <GitHubProfileLookup />
+              </div>
+            )}
           </li>
 
           {user ? (

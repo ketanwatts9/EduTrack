@@ -4,12 +4,14 @@
 import { Link } from 'react-router-dom'
 import { useMemo } from 'react'
 import { useData } from '../hooks/useData.js'
+import { useAuth } from '../hooks/useAuth.js'
 import CourseCard from '../components/CourseCard.jsx'
 import Button from '../components/Button.jsx'
 import './Home.css'
 
 export default function Home() {
   const { courses, stats } = useData()
+  const { user } = useAuth()
 
   // Derived lists — useMemo avoids recompute
   const featuredCourses = useMemo(
@@ -40,9 +42,15 @@ export default function Home() {
               <Link to="/courses">
                 <Button variant="primary" size="lg">Explore Courses</Button>
               </Link>
-              <Link to="/register">
-                <Button variant="outline" size="lg">Get Started Free</Button>
-              </Link>
+              {user ? (
+                <Link to={user.role === 'student' ? '/student' : user.role === 'instructor' ? '/instructor' : '/admin'}>
+                  <Button variant="outline" size="lg">Open Dashboard</Button>
+                </Link>
+              ) : (
+                <Link to="/register">
+                  <Button variant="outline" size="lg">Get Started Free</Button>
+                </Link>
+              )}
             </div>
             <div className="hero__stats">
               <div className="hero__stat">
@@ -169,17 +177,27 @@ export default function Home() {
       {/* CTA */}
       <section className="cta">
         <div className="container cta__inner">
-          <h2 className="cta__title">Ready to Start Learning?</h2>
+          <h2 className="cta__title">{user ? 'Continue Your Learning' : 'Ready to Start Learning?'}</h2>
           <p className="cta__desc">
-            Join thousands of students already learning on EduTrack. It is free to start.
+            {user
+              ? 'Pick up where you left off and keep building your skills.'
+              : 'Join thousands of students already learning on EduTrack. It is free to start.'}
           </p>
           <div className="cta__actions">
-            <Link to="/register">
-              <Button variant="secondary" size="lg">Create Free Account</Button>
-            </Link>
-            <Link to="/login">
-              <Button variant="ghost" size="lg">Login</Button>
-            </Link>
+            {user ? (
+              <Link to={user.role === 'student' ? '/student' : user.role === 'instructor' ? '/instructor' : '/admin'}>
+                <Button variant="secondary" size="lg">Open Dashboard</Button>
+              </Link>
+            ) : (
+              <>
+                <Link to="/register">
+                  <Button variant="secondary" size="lg">Create Free Account</Button>
+                </Link>
+                <Link to="/login">
+                  <Button variant="ghost" size="lg">Login</Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </section>

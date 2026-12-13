@@ -1,41 +1,70 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { useState, useCallback, useEffect } from 'react'
+import { lazy, Suspense, useState, useCallback, useEffect } from 'react'
+
+function lazyWithPreload(importer) {
+  const Component = lazy(importer)
+  Component.preload = importer
+  return Component
+}
 
 // Public pages
-import Home from './pages/Home.jsx'
-import Courses from './pages/Courses.jsx'
-import CourseDetails from './pages/CourseDetails.jsx'
-import About from './pages/About.jsx'
-import Login from './pages/Login.jsx'
-import Register from './pages/Register.jsx'
-import NotFound from './pages/NotFound.jsx'
+const Home = lazyWithPreload(() => import('./pages/Home.jsx'))
+const Courses = lazyWithPreload(() => import('./pages/Courses.jsx'))
+const CourseDetails = lazyWithPreload(() => import('./pages/CourseDetails.jsx'))
+const About = lazyWithPreload(() => import('./pages/About.jsx'))
+const Login = lazyWithPreload(() => import('./pages/Login.jsx'))
+const Register = lazyWithPreload(() => import('./pages/Register.jsx'))
+const NotFound = lazyWithPreload(() => import('./pages/NotFound.jsx'))
 
 // Student pages
-import StudentDashboard from './pages/student/StudentDashboard.jsx'
-import Payment from './pages/student/Payment.jsx'
-import LearnCourse from './pages/student/LearnCourse.jsx'
-import Certificate from './pages/student/Certificate.jsx'
+const StudentDashboard = lazyWithPreload(() => import('./pages/student/StudentDashboard.jsx'))
+const Payment = lazyWithPreload(() => import('./pages/student/Payment.jsx'))
+const LearnCourse = lazyWithPreload(() => import('./pages/student/LearnCourse.jsx'))
+const Certificate = lazyWithPreload(() => import('./pages/student/Certificate.jsx'))
 
 // Instructor pages
-import InstructorDashboard from './pages/instructor/InstructorDashboard.jsx'
-import InstructorCourses from './pages/instructor/InstructorCourses.jsx'
-import CreateCourse from './pages/instructor/CreateCourse.jsx'
-import CurriculumBuilder from './pages/instructor/CurriculumBuilder.jsx'
+const InstructorDashboard = lazyWithPreload(() => import('./pages/instructor/InstructorDashboard.jsx'))
+const InstructorCourses = lazyWithPreload(() => import('./pages/instructor/InstructorCourses.jsx'))
+const CreateCourse = lazyWithPreload(() => import('./pages/instructor/CreateCourse.jsx'))
+const CurriculumBuilder = lazyWithPreload(() => import('./pages/instructor/CurriculumBuilder.jsx'))
 
 // Admin pages
-import AdminDashboard from './pages/admin/AdminDashboard.jsx'
-import AdminUsers from './pages/admin/AdminUsers.jsx'
-import AdminCourses from './pages/admin/AdminCourses.jsx'
-import AdminEnrollments from './pages/admin/AdminEnrollments.jsx'
+const AdminDashboard = lazyWithPreload(() => import('./pages/admin/AdminDashboard.jsx'))
+const AdminUsers = lazyWithPreload(() => import('./pages/admin/AdminUsers.jsx'))
+const AdminCourses = lazyWithPreload(() => import('./pages/admin/AdminCourses.jsx'))
+const AdminEnrollments = lazyWithPreload(() => import('./pages/admin/AdminEnrollments.jsx'))
 
 // Layout & protection
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import DashboardLayout from './components/DashboardLayout.jsx'
 import PublicLayout from './components/PublicLayout.jsx'
+import LoadingSpinner from './components/LoadingSpinner.jsx'
 import { AuthContext } from './context/AuthContext.jsx'
 import { DataProvider } from './context/DataContext.jsx'
 
 import { getUserFromStorage, saveUserToStorage, removeUserFromStorage } from './utils/storage.js'
+
+const routeComponents = [
+  Home,
+  Courses,
+  CourseDetails,
+  About,
+  Login,
+  Register,
+  NotFound,
+  StudentDashboard,
+  Payment,
+  LearnCourse,
+  Certificate,
+  InstructorDashboard,
+  InstructorCourses,
+  CreateCourse,
+  CurriculumBuilder,
+  AdminDashboard,
+  AdminUsers,
+  AdminCourses,
+  AdminEnrollments,
+]
 
 function App() {
   const [user, setUser] = useState(() => getUserFromStorage())
@@ -57,13 +86,29 @@ function App() {
     return () => window.removeEventListener('storage', handler)
   }, [])
 
+  // Preload route chunks after the first paint so later navigation feels instant
+  useEffect(() => {
+    const preloadRoutes = () => {
+      routeComponents.forEach((Component) => Component.preload().catch(() => {}))
+    }
+
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(preloadRoutes, { timeout: 1000 })
+      return () => window.cancelIdleCallback(idleId)
+    }
+
+    const timeoutId = window.setTimeout(preloadRoutes, 200)
+    return () => window.clearTimeout(timeoutId)
+  }, [])
+
   const authValue = { user, login, logout }
 
   return (
     <AuthContext.Provider value={authValue}>
       <DataProvider>
         <BrowserRouter>
-          <Routes>
+          <Suspense fallback={<LoadingSpinner message="Loading page..." />}>
+            <Routes>
             {/* Public routes */}
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
@@ -143,7 +188,8 @@ function App() {
             {/* Fallback */}
             <Route path="/404" element={<NotFound />} />
             <Route path="*" element={<Navigate to="/404" replace />} />
-          </Routes>
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </DataProvider>
     </AuthContext.Provider>
